@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When the Filter Lies — Estimation-in-the-loop J2 Formation-Keeping</title>
+<meta name="description" content="45,860 simulations of satellite formation flying, and the hidden filter failure that inverts the results. An interactive walkthrough of the estimation-in-the-loop J2 formation-keeping study.">
+<meta name="author" content="Ansh Pathak">
+<meta name="theme-color" content="#05070f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%B0%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="When the Filter Lies">
+<meta property="og:description" content="45,860 simulations of satellite formation flying, and the hidden failure that inverts the results.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;padding:0;background:#05070f;color:#e8eef6}
+body{font-family:"Barlow",system-ui,sans-serif;overflow-x:hidden}
+a{color:var(--fl-accent,#4DE3FF);text-decoration:none}
+a:hover{color:#ffffff}
+::selection{background:rgba(77,227,255,0.25)}
+@keyframes flFadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.fl-mono{font-family:'IBM Plex Mono',monospace}
+.fl-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.3em;color:var(--fl-accent,#4DE3FF);margin-bottom:16px}
+.fl-h2{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;font-size:clamp(44px,5.5vw,84px);line-height:0.95;margin:0}
+.fl-p{font-size:17px;line-height:1.65;color:#9fb0c4;max-width:44ch;margin:20px 0 0}
+.fl-sec{min-height:100vh;display:flex;align-items:center;padding:0 8vw;box-sizing:border-box}
+.fl-btn{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.18em;text-transform:uppercase;color:#7d92aa;border:1px solid #33455c;padding:15px 28px;display:inline-block;transition:color .25s,border-color .25s,background .25s}
+.fl-btn:hover{color:#ffffff;border-color:#ffffff}
+.fl-btn-accent{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.18em;text-transform:uppercase;color:var(--fl-accent,#4DE3FF);border:1px solid var(--fl-accent,#4DE3FF);padding:15px 28px;display:inline-block;transition:color .25s,background .25s}
+.fl-btn-accent:hover{background:rgba(77,227,255,0.12);color:#ffffff}
+@media (max-width:720px){
+  .fl-sec{padding:0 7vw}
+  .fl-p{font-size:15.5px}
+  #fl-railwrap{display:none}
+}
+</style>
+</head>
+<body>
+<div id="fl-stage" style="position:fixed;inset:0;z-index:0;background:#05070f"></div>
+<div id="fl-railwrap" style="position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none">
+  <svg id="fl-arc" width="40" height="300" viewBox="0 0 40 300" style="display:block;overflow:visible" aria-hidden="true">
+    <path d="M33 4 Q5 150 33 296" fill="none" stroke="rgba(120,150,180,0.22)" stroke-width="1.5"></path>
+    <path id="fl-arcp" d="M33 4 Q5 150 33 296" fill="none" stroke="var(--fl-accent,#4DE3FF)" stroke-width="1.5"></path>
+    <circle id="fl-arcdot" cx="33" cy="4" r="3.5" fill="var(--fl-accent,#4DE3FF)" style="filter:drop-shadow(0 0 6px var(--fl-accent,#4DE3FF))"></circle>
+  </svg>
+  <div id="fl-arcnum" class="fl-mono" style="font-size:11px;letter-spacing:0.15em;color:#7d92aa">01 / 10</div>
+</div>
+<main style="position:relative;z-index:1">
+  <section data-screen-label="01 Hero" style="min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 6vw;box-sizing:border-box">
+    <div data-fl-copy style="max-width:1100px;animation:flFadeUp 1.6s ease 0.3s both">
+      <div class="fl-mono" style="font-size:13px;letter-spacing:0.35em;color:var(--fl-accent,#4DE3FF);margin-bottom:22px">ESTIMATION-IN-THE-LOOP · J2 FORMATION-KEEPING</div>
+      <h1 style="font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;font-size:clamp(58px,10vw,150px);line-height:0.92;margin:0;letter-spacing:0.01em">When the<br>Filter Lies</h1>
+      <p style="font-size:clamp(16px,1.4vw,19px);line-height:1.6;color:#9fb0c4;max-width:46ch;margin:26px auto 0">45,860 simulations of satellite formation flying, and the hidden failure that inverts the results.</p>
+      <div class="fl-mono" style="font-size:11px;letter-spacing:0.25em;color:#5b6f88;margin-top:48px">SCROLL ↓</div>
+    </div>
+  </section>
+  <section class="fl-sec" data-screen-label="02 The Problem">
+    <div data-fl-copy style="max-width:560px">
+      <div class="fl-eyebrow">02 · THE PROBLEM</div>
+      <h2 class="fl-h2">Earth's bulge tears formations apart.</h2>
+      <p class="fl-p">The equatorial bulge, the J2 effect, twists every orbit differently. The drift never stops, so a formation must fight it continuously.</p>
+    </div>
+  </section>
+  <section class="fl-sec" data-screen-label="03 The Blind Controller" style="justify-content:flex-end">
+    <div data-fl-copy style="max-width:560px;text-align:right">
+      <div class="fl-eyebrow">03 · THE BLIND CONTROLLER</div>
+      <h2 class="fl-h2">The controller never sees the truth.</h2>
+      <p class="fl-p" style="margin:20px 0 0 auto">It steers toward a navigation filter's estimate: a ghost that can drift from reality. Every thruster firing chases the ghost.</p>
+    </div>
+  </section>
+  <section data-screen-label="04 The Campaign" style="min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 6vw;box-sizing:border-box">
+    <div data-fl-copy style="max-width:900px">
+      <div class="fl-eyebrow">04 · THE CAMPAIGN</div>
+      <h2 style="font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;font-size:clamp(48px,7vw,110px);line-height:0.95;margin:0"><span data-count="45860" style="color:var(--fl-accent,#4DE3FF)">0</span> closed-loop simulations.</h2>
+      <div class="fl-mono" style="display:flex;justify-content:center;gap:34px;flex-wrap:wrap;margin-top:28px;font-size:14px;letter-spacing:0.12em;color:#9fb0c4">
+        <div><span data-count="3" style="color:#ffffff;font-size:22px">0</span> CONTROLLERS</div>
+        <div><span data-count="3" style="color:#ffffff;font-size:22px">0</span> PHYSICS MODELS</div>
+        <div><span data-count="3" style="color:#ffffff;font-size:22px">0</span> SENSOR TYPES</div>
+        <div><span data-count="100" style="color:#ffffff;font-size:22px">0</span> SEEDS</div>
+      </div>
+    </div>
+  </section>
+  <section class="fl-sec" data-screen-label="05 The Cliff">
+    <div data-fl-copy style="max-width:560px">
+      <div class="fl-eyebrow" style="color:#ff5a3c">05 · THE CLIFF</div>
+      <h2 class="fl-h2">Some pairings simply fail.</h2>
+      <p class="fl-p">Camera-only navigation diverged in up to 100 of 100 trials. 21 configurations never survived the campaign at all.</p>
+    </div>
+  </section>
+  <section data-screen-label="06 The Twist" style="min-height:100vh;display:flex;align-items:flex-end;justify-content:center;text-align:center;padding:0 6vw 12vh;box-sizing:border-box">
+    <div data-fl-copy style="max-width:900px">
+      <div class="fl-eyebrow" style="color:#ff5a3c">06 · THE TWIST</div>
+      <h2 style="font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;font-size:clamp(48px,6.5vw,100px);line-height:0.95;margin:0">Better sensors, cheaper fuel? The filter was lying.</h2>
+      <p class="fl-p" style="max-width:52ch;margin:20px auto 0">Standard tuning left the filter 10,000× overconfident, inverting the trade. And the best physics model was hurt most.</p>
+    </div>
+  </section>
+  <section class="fl-sec" data-screen-label="07 The Fix" style="justify-content:flex-end">
+    <div data-fl-copy style="max-width:560px;text-align:right">
+      <div class="fl-eyebrow">07 · THE FIX</div>
+      <h2 class="fl-h2">Match the covariance in the loop, and physics returns.</h2>
+      <p class="fl-p" style="margin:20px 0 0 auto">With an honest filter, consistency drops from 8,559 to 4.5, and the curve re-slopes the right way.</p>
+    </div>
+  </section>
+  <section data-screen-label="08 Two Currencies" style="min-height:100vh;display:flex;align-items:flex-end;justify-content:center;text-align:center;padding:0 6vw 10vh;box-sizing:border-box">
+    <div data-fl-copy style="max-width:820px">
+      <div class="fl-eyebrow">08 · TWO CURRENCIES</div>
+      <h2 style="font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;font-size:clamp(44px,6vw,92px);line-height:0.95;margin:0">LQR pays in fuel. MPC pays in accuracy.</h2>
+      <p class="fl-p" style="max-width:48ch;margin:20px auto 0">Bad navigation charges every controller, each in its own currency.</p>
+    </div>
+  </section>
+  <section class="fl-sec" data-screen-label="09 The Answer">
+    <div data-fl-copy style="max-width:560px">
+      <div class="fl-eyebrow">09 · THE ANSWER</div>
+      <h2 class="fl-h2">Centimeter GPS is enough.</h2>
+      <p class="fl-p">At 3–10 cm the trade flattens: better sensors buy nothing.</p>
+    </div>
+  </section>
+  <section data-screen-label="10 Outro" style="min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 6vw;box-sizing:border-box">
+    <div data-fl-copy style="max-width:760px">
+      <h2 style="font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;font-size:clamp(40px,5vw,76px);line-height:0.95;margin:0">Estimation-in-the-loop J2 formation-keeping</h2>
+      <div style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:36px">
+        <a class="fl-btn" href="https://github.com/abc000cool/resonance-j2-eil/tree/main/paper" target="_blank" rel="noopener">Read the paper (arXiv soon)</a>
+        <a class="fl-btn-accent" href="https://github.com/abc000cool/resonance-j2-eil" target="_blank" rel="noopener">Explore the code →</a>
+      </div>
+      <div class="fl-mono" style="font-size:12px;letter-spacing:0.2em;color:#5b6f88;margin-top:52px">ANSH PATHAK · FULLY OPEN-SOURCE</div>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  var ACCENT = '#4DE3FF', MOTION = 'cinematic', ORBIT_SPEED = 1;
+  document.documentElement.style.setProperty('--fl-accent', ACCENT);
+
+  // scroll progress rail
+  var path = document.getElementById('fl-arcp'),
+      dot = document.getElementById('fl-arcdot'),
+      num = document.getElementById('fl-arcnum');
+  function arc() {
+    if (!path) return;
+    var doc = document.documentElement;
+    var p = Math.max(0, Math.min(1, scrollY / Math.max(1, doc.scrollHeight - innerHeight)));
+    var L = path.getTotalLength();
+    path.style.strokeDasharray = L;
+    path.style.strokeDashoffset = L * (1 - p);
+    var pt = path.getPointAtLength(L * p);
+    dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
+    num.textContent = String(1 + Math.round(p * 9)).padStart(2, '0') + ' / 10';
+  }
+  addEventListener('scroll', arc, { passive: true });
+  arc();
+
+  // 3D stage
+  var stage = document.getElementById('fl-stage');
+  import('./scene.js')
+    .then(function (mod) {
+      mod.init(stage, { accent: ACCENT, motion: MOTION, orbitSpeed: ORBIT_SPEED });
+    })
+    .catch(function (e) {
+      console.warn('3D unavailable, static fallback', e);
+      stage.style.background = 'radial-gradient(120% 90% at 50% 10%, #0b1226 0%, #05070f 60%)';
+      document.querySelectorAll('[data-fl-copy]').forEach(function (el) { el.style.opacity = 1; });
+      document.querySelectorAll('[data-count]').forEach(function (el) {
+        el.textContent = (+el.dataset.count).toLocaleString('en-US');
+      });
+    });
+})();
+</script>
+</body>
+</html>
