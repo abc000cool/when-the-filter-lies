@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://when-the-filter-lies.vercel.app/sitemap.xml
