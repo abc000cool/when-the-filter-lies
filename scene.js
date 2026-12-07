@@ -237,7 +237,7 @@ export function init(container, opts = {}) {
   kMark.scale.setScalar(2.4); kMark.position.set(kneeX, kneeY, 0); knee.add(kMark);
   const kRing = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.0, 48), new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
   kRing.position.copy(kMark.position); knee.add(kRing);
-  const labKnee = textSprite('3–10 cm GPS', { color: accentHex, h: 1.6 }); labKnee.position.set(kneeX + 4.4, kneeY + 1.6, 0); knee.add(labKnee);
+  const labKnee = textSprite('3 to 10 cm GPS', { color: accentHex, h: 1.6 }); labKnee.position.set(kneeX + 4.4, kneeY + 1.6, 0); knee.add(labKnee);
   const labKX = textSprite('SENSOR ACCURACY →', { color: '#8fa6c0', h: 1.3 }); labKX.position.set(12, -1.4, 0); knee.add(labKX);
 
   // ---------- fade registry ----------
